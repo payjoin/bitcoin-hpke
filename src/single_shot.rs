@@ -158,6 +158,7 @@ mod test {
 
     use rand::{rngs::StdRng, SeedableRng};
 
+    #[cfg(feature = "secp")]
     macro_rules! test_single_shot_correctness {
         ($test_name:ident, $aead:ty, $kdf:ty, $kem:ty) => {
             /// Tests that `single_shot_open` can open a `single_shot_seal` ciphertext. This

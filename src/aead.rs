@@ -497,7 +497,7 @@ mod test {
     /// Tests that encryption context secret export does not change behavior based on the
     /// underlying sequence number This logic is cipher-agnostic, so we don't make the test generic
     /// over ciphers.
-    #[cfg(any(feature = "alloc", feature = "std"))]
+    #[cfg(all(feature = "secp", any(feature = "alloc", feature = "std")))]
     macro_rules! test_export_idempotence {
         ($test_name:ident, $kem_ty:ty) => {
             #[test]
@@ -534,7 +534,7 @@ mod test {
 
     /// Tests that anything other than `export()` called on an `ExportOnly` context results in a
     /// panic
-    #[cfg(any(feature = "alloc", feature = "std"))]
+    #[cfg(all(feature = "secp", any(feature = "alloc", feature = "std")))]
     macro_rules! test_exportonly_panics {
         ($test_name1:ident, $test_name2:ident, $kem_ty:ty) => {
             #[should_panic]
@@ -568,7 +568,7 @@ mod test {
 
     /// Tests that sequence overflowing causes an error. This logic is cipher-agnostic, so we don't
     /// make the test generic over ciphers.
-    #[cfg(any(feature = "alloc", feature = "std"))]
+    #[cfg(all(feature = "secp", any(feature = "alloc", feature = "std")))]
     macro_rules! test_overflow {
         ($test_name:ident, $kem_ty:ty) => {
             #[test]
@@ -638,7 +638,7 @@ mod test {
     }
 
     /// Tests that `open()` can decrypt things properly encrypted with `seal()`
-    #[cfg(any(feature = "alloc", feature = "std"))]
+    #[cfg(all(feature = "secp", any(feature = "alloc", feature = "std")))]
     macro_rules! test_ctx_correctness {
         ($test_name:ident, $aead_ty:ty, $kem_ty:ty) => {
             #[test]
