@@ -13,6 +13,11 @@ mod dhkem;
 #[cfg(feature = "secp")]
 pub use dhkem::*;
 
+#[cfg(feature = "mlkem")]
+pub(crate) mod mlkem;
+#[cfg(feature = "mlkem")]
+pub use mlkem::MlKem768;
+
 /// Represents authenticated encryption functionality
 pub trait Kem: Sized {
     /// The key exchange's public key type. If you want to generate a keypair, see
