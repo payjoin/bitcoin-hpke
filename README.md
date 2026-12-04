@@ -27,6 +27,7 @@ Here are all the primitives listed in the spec. The primitives with checked boxe
 
 * KEMs
     - [X] DHKEM(secp256k1, HKDF-SHA256)
+    - [X] ML-KEM-768, from [draft-ietf-hpke-pq](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/) (Base and Psk modes only)
 * KDFs
     - [X] HKDF-SHA256
 * AEADs
@@ -41,6 +42,7 @@ Feature flag list:
 
 * `alloc` - Includes allocating methods like `AeadCtxR::open()` and `AeadCtxS::seal()`
 * `secp` - Enables secp256k1-based KEMs
+* `mlkem` - Enables the ML-KEM-768 post-quantum KEM. Off by default
 * `std` - Includes an implementation of `std::error::Error` for `HpkeError`. Also does what `alloc` does.
 
 For info on how to omit or include feature flags, see the [cargo docs on features](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#choosing-features).

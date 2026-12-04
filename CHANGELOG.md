@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Additions
+
+* `kem::MlKem768`, the ML-KEM-768 KEM (KEM ID `0x0041`) from
+  [draft-ietf-hpke-pq](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/), behind the new
+  `mlkem` feature. The feature is off by default and pulls in the
+  [`ml-kem`](https://crates.io/crates/ml-kem) and [`sha3`](https://crates.io/crates/sha3) crates.
+  ML-KEM has no authenticated encapsulation, so only the Base and Psk modes work with it. Auth and
+  AuthPsk return `HpkeError::EncapError` from `setup_sender` and `HpkeError::DecapError` from
+  `setup_receiver`
+
 ## [0.20.0] - 2026-09-23
 
 Version numbers no longer track upstream `hpke`. Upstream 0.14.0 moved to `hybrid-array`,

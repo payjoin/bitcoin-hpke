@@ -15,6 +15,8 @@ categories = ["cryptography", "no-std"]
 [features]
 default = ["alloc", "secp"]
 secp = ["secp256k1/global-context", "secp256k1/rand-std"]
+# The ML-KEM-768 post-quantum KEM from draft-ietf-hpke-pq
+mlkem = ["dep:ml-kem", "dep:sha3"]
 # Include allocating methods like open() and seal()
 alloc = []
 # Includes an implementation of `std::error::Error` for `HpkeError`. Also does what `alloc` does.
@@ -29,6 +31,10 @@ subtle = { version = "2.6", default-features = false }
 zeroize = { version = "1", default-features = false, features = ["zeroize_derive"] }
 bitcoin_hashes = { version = "0.14", default-features = false }
 chacha20-poly1305 = { version = "0.2.1", default-features = false }
+# `hazmat` exposes encapsulation with caller-supplied randomness, which lets this crate draw it
+# from its own `rand_core` 0.6 RNG
+ml-kem = { version = "0.3", default-features = false, features = ["hazmat", "zeroize"], optional = true }
+sha3 = { version = "0.11", default-features = false, optional = true }
 
 [dev-dependencies]
 aes-gcm = "0.10"
