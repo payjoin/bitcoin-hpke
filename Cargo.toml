@@ -44,6 +44,8 @@ hex-literal = "0.4"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 rand = { version = "0.8", default-features = false, features = ["getrandom", "std_rng"] }
+# Upstream rust-hpke, used only to cross-check the ML-KEM-768 suite between implementations
+hpke = { version = "=0.14.1", default-features = false, features = ["alloc", "getrandom", "mlkem", "chacha", "hkdfsha2"] }
 
 # Tell docs.rs to build docs with `--all-features` and `--cfg docsrs` (for nightly docs features)
 [package.metadata.docs.rs]
