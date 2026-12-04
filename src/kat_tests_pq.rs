@@ -214,3 +214,201 @@ fn kat_test_pq() {
     println!("ran {} of {} vectors", ran, tvs.len());
     assert!(ran > 0, "no ML-KEM-768 vector ran");
 }
+
+// Wycheproof's HPKE ML-KEM-768 suites, from https://github.com/C2SP/wycheproof (testvectors_v1).
+// The draft vector above has one ML-KEM-768 entry and no invalid inputs. These add the FIPS 203
+// encapsulation-key check, wrong-length keys and ciphertexts, implicit rejection, and the
+// ChaCha20Poly1305 suite.
+mod wycheproof {
+    use super::*;
+    use crate::HpkeError;
+
+    type PublicKey = <MlKem768 as KemTrait>::PublicKey;
+    type PrivateKey = <MlKem768 as KemTrait>::PrivateKey;
+    type EncappedKey = <MlKem768 as KemTrait>::EncappedKey;
+
+    #[derive(Deserialize)]
+    struct TestFile {
+        #[serde(rename = "numberOfTests")]
+        number_of_tests: usize,
+        #[serde(rename = "testGroups")]
+        test_groups: Vec<TestGroup>,
+    }
+
+    #[derive(Deserialize)]
+    struct TestGroup {
+        #[serde(rename = "kemId")]
+        kem_id: u16,
+        #[serde(rename = "kdfId")]
+        kdf_id: u16,
+        #[serde(rename = "aeadId")]
+        aead_id: u16,
+        tests: Vec<TestCase>,
+    }
+
+    #[derive(Deserialize)]
+    struct TestCase {
+        #[serde(rename = "tcId")]
+        tc_id: u32,
+        #[serde(rename = "skRm", default, deserialize_with = "bytes_from_hex_opt")]
+        sk_recip: Option<Vec<u8>>,
+        #[serde(rename = "pkRm", deserialize_with = "bytes_from_hex")]
+        pk_recip: Vec<u8>,
+        #[serde(rename = "ikmE", default, deserialize_with = "bytes_from_hex_opt")]
+        ikm_eph: Option<Vec<u8>>,
+        #[serde(deserialize_with = "bytes_from_hex")]
+        info: Vec<u8>,
+        #[serde(deserialize_with = "bytes_from_hex")]
+        aad: Vec<u8>,
+        #[serde(deserialize_with = "bytes_from_hex")]
+        enc: Vec<u8>,
+        #[serde(deserialize_with = "bytes_from_hex")]
+        ct: Vec<u8>,
+        #[serde(deserialize_with = "bytes_from_hex")]
+        pt: Vec<u8>,
+        result: String,
+        flags: Vec<String>,
+    }
+
+    fn load(path: &str) -> TestFile {
+        let file: TestFile = serde_json::from_reader(File::open(path).unwrap()).unwrap();
+        for g in &file.test_groups {
+            assert_eq!((g.kem_id, g.kdf_id), (MlKem768::KEM_ID, HkdfSha256::KDF_ID));
+        }
+        let n: usize = file.test_groups.iter().map(|g| g.tests.len()).sum();
+        assert_eq!(n, file.number_of_tests);
+        file
+    }
+
+    /// Seals `pt` the way a derandomized SetupBaseS does and checks that it reproduces `enc` and
+    /// `ct`
+    fn check_seal<A: Aead>(pk: &PublicKey, tc: &TestCase) {
+        let m: [u8; 32] = tc.ikm_eph.as_deref().unwrap().try_into().unwrap();
+        let (shared_secret, enc) = mlkem::encap_with_randomness(pk, &m);
+        assert_eq!(enc.to_bytes().as_slice(), tc.enc, "tcId {}", tc.tc_id);
+        let mut ctx: AeadCtxS<A, HkdfSha256, MlKem768> =
+            derive_enc_ctx::<A, HkdfSha256, MlKem768, _>(
+                &OpModeS::<MlKem768>::Base,
+                shared_secret,
+                &tc.info,
+            )
+            .into();
+        assert_eq!(
+            ctx.seal(&tc.pt, &tc.aad).unwrap(),
+            tc.ct,
+            "tcId {}",
+            tc.tc_id
+        );
+    }
+
+    // SetupBaseS must reject an encapsulation key of the wrong length or one that fails the
+    // FIPS 203 §7.2 modulus check. This crate rejects both when the key is deserialized, so an
+    // invalid `PublicKey` can't be constructed.
+    fn encap_case<A: Aead>(tc: &TestCase) {
+        let res = PublicKey::from_bytes(&tc.pk_recip);
+        let is = |flag: &str| tc.flags.iter().any(|f| f == flag);
+        match tc.result.as_str() {
+            "valid" => check_seal::<A>(&res.unwrap(), tc),
+            "invalid" if is("WrongLengthPublicKey") => assert_eq!(
+                res.err(),
+                Some(HpkeError::IncorrectInputLength(1184, tc.pk_recip.len())),
+                "tcId {}",
+                tc.tc_id
+            ),
+            "invalid" if is("ModulusOverflow") => {
+                assert_eq!(
+                    res.err(),
+                    Some(HpkeError::ValidationError),
+                    "tcId {}",
+                    tc.tc_id
+                )
+            }
+            _ => panic!("tcId {}: unhandled case {:?}", tc.tc_id, tc.flags),
+        }
+    }
+
+    // SetupBaseR then Open. Valid cases must open to `pt`, invalid ones must fail, and acceptable
+    // ones may fail but must give `pt` if they open. ML-KEM decapsulation never fails on a
+    // ciphertext of the right length (implicit rejection), so every invalid case other than a
+    // wrong-length `enc` fails at Open.
+    fn decrypt_case<A: Aead>(tc: &TestCase) {
+        let sk = PrivateKey::from_bytes(tc.sk_recip.as_deref().unwrap()).unwrap();
+        assert_eq!(
+            MlKem768::sk_to_pk(&sk).to_bytes().as_slice(),
+            tc.pk_recip,
+            "tcId {}",
+            tc.tc_id
+        );
+
+        let enc = match EncappedKey::from_bytes(&tc.enc) {
+            Ok(enc) => enc,
+            Err(e) => {
+                assert!(
+                    tc.flags.iter().any(|f| f == "WrongLengthEnc"),
+                    "tcId {}",
+                    tc.tc_id
+                );
+                assert_eq!(e, HpkeError::IncorrectInputLength(1088, tc.enc.len()));
+                return;
+            }
+        };
+        let opened = setup_receiver::<A, HkdfSha256, MlKem768>(&OpModeR::Base, &sk, &enc, &tc.info)
+            .unwrap()
+            .open(&tc.ct, &tc.aad);
+
+        match tc.result.as_str() {
+            "valid" => {
+                assert_eq!(opened.unwrap(), tc.pt, "tcId {}", tc.tc_id);
+                // Cases sealed under the implicit-rejection secret carry no ikmE
+                if tc.ikm_eph.is_some() {
+                    check_seal::<A>(&PublicKey::from_bytes(&tc.pk_recip).unwrap(), tc);
+                }
+            }
+            "acceptable" => {
+                if let Ok(pt) = opened {
+                    assert_eq!(pt, tc.pt, "tcId {}", tc.tc_id);
+                }
+            }
+            "invalid" => assert_eq!(
+                opened.err(),
+                Some(HpkeError::OpenError),
+                "tcId {}",
+                tc.tc_id
+            ),
+            other => panic!("tcId {}: unknown result {}", tc.tc_id, other),
+        }
+    }
+
+    fn run(path: &str, case: fn(u16, &TestCase)) {
+        let file = load(path);
+        for g in &file.test_groups {
+            for tc in &g.tests {
+                case(g.aead_id, tc);
+            }
+        }
+    }
+
+    #[test]
+    fn hpke_mlkem768_encap() {
+        run(
+            "test-vectors-wycheproof-hpke-mlkem768-encap.json",
+            |aead_id, tc| match aead_id {
+                AesGcm128::AEAD_ID => encap_case::<AesGcm128>(tc),
+                ChaCha20Poly1305::AEAD_ID => encap_case::<ChaCha20Poly1305>(tc),
+                id => panic!("unsupported AEAD {:#06x}", id),
+            },
+        );
+    }
+
+    #[test]
+    fn hpke_mlkem768_decrypt() {
+        run(
+            "test-vectors-wycheproof-hpke-mlkem768-decrypt.json",
+            |aead_id, tc| match aead_id {
+                AesGcm128::AEAD_ID => decrypt_case::<AesGcm128>(tc),
+                ChaCha20Poly1305::AEAD_ID => decrypt_case::<ChaCha20Poly1305>(tc),
+                id => panic!("unsupported AEAD {:#06x}", id),
+            },
+        );
+    }
+}
