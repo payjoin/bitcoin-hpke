@@ -101,6 +101,8 @@ mod util;
 // needs std for file IO.
 #[cfg(all(test, feature = "std", feature = "secp"))]
 mod kat_tests;
+#[cfg(all(test, feature = "std", feature = "mlkem"))]
+mod kat_tests_pq;
 
 #[cfg(test)]
 mod test_util;
