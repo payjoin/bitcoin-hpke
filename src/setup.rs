@@ -204,7 +204,7 @@ where
     Ok(enc_ctx.into())
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "secp"))]
 mod test {
     use super::{setup_receiver, setup_sender};
     use crate::test_util::{aead_ctx_eq, gen_rand_buf, new_op_mode_pair, OpModeKind};
@@ -341,7 +341,6 @@ mod test {
         };
     }
 
-    #[cfg(feature = "secp")]
     mod secp_tests {
         use super::*;
 

@@ -8,7 +8,9 @@ use generic_array::{ArrayLength, GenericArray};
 use rand_core::{CryptoRng, RngCore};
 use zeroize::Zeroize;
 
+#[cfg(feature = "secp")]
 mod dhkem;
+#[cfg(feature = "secp")]
 pub use dhkem::*;
 
 /// Represents authenticated encryption functionality
@@ -115,7 +117,7 @@ impl<Kem: KemTrait> Drop for SharedSecret<Kem> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "secp"))]
 mod tests {
     use crate::{kem::Kem as KemTrait, Deserializable, Serializable};
 
@@ -197,7 +199,6 @@ mod tests {
         };
     }
 
-    #[cfg(feature = "secp")]
     mod secp_tests {
         use super::*;
 

@@ -113,6 +113,7 @@ pub use generic_array;
 pub use rand_core;
 
 pub mod aead;
+#[cfg(feature = "secp")]
 mod dhkex;
 pub mod kdf;
 pub mod kem;

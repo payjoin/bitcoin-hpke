@@ -44,6 +44,10 @@ rand = { version = "0.8", default-features = false, features = ["getrandom", "st
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
+[[example]]
+name = "client_server"
+required-features = ["secp"]
+
 # Criteron benches
 [[bench]]
 name = "benches"
