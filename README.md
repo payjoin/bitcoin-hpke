@@ -27,6 +27,7 @@ Here are all the primitives listed in the spec. The primitives with checked boxe
 
 * KEMs
     - [X] DHKEM(secp256k1, HKDF-SHA256)
+    - [X] ML-KEM-768, from [draft-ietf-hpke-pq](https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/) (Base and Psk modes only)
 * KDFs
     - [X] HKDF-SHA256
 * AEADs
@@ -41,6 +42,7 @@ Feature flag list:
 
 * `alloc` - Includes allocating methods like `AeadCtxR::open()` and `AeadCtxS::seal()`
 * `secp` - Enables secp256k1-based KEMs
+* `mlkem` - Enables the ML-KEM-768 post-quantum KEM. Off by default
 * `std` - Includes an implementation of `std::error::Error` for `HpkeError`. Also does what `alloc` does.
 
 For info on how to omit or include feature flags, see the [cargo docs on features](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#choosing-features).
@@ -71,7 +73,7 @@ See [CHANGELOG.md](CHANGELOG.md) for a list of changes made throughout past vers
 Tests
 -----
 
-To run all tests, execute `cargo test --all-features`. This includes known-answer tests, which test against `test-vector-COMMIT_ID.json`,where `COMMIT_ID` is the short commit of the version of the [spec](https://github.com/cfrg/draft-irtf-cfrg-hpke) that the test vectors came from. The finalized spec uses commit 5f503c5. See the [reference implementation](https://github.com/cisco/go-hpke) for information on how to generate a test vector. The HKDF implementation is also tested against the [Wycheproof](https://github.com/C2SP/wycheproof) HKDF vectors in `test-vectors-wycheproof-hkdf-sha256.json`, which are Apache-2.0 licensed.
+To run all tests, execute `cargo test --all-features`. This includes known-answer tests, which test against `test-vector-COMMIT_ID.json`,where `COMMIT_ID` is the short commit of the version of the [spec](https://github.com/cfrg/draft-irtf-cfrg-hpke) that the test vectors came from. The finalized spec uses commit 5f503c5. See the [reference implementation](https://github.com/cisco/go-hpke) for information on how to generate a test vector. The HKDF implementation is also tested against the [Wycheproof](https://github.com/C2SP/wycheproof) HKDF vectors in `test-vectors-wycheproof-hkdf-sha256.json`, which are Apache-2.0 licensed. ML-KEM-768 is tested against `test-vectors-pq-6433c8f.json`, where the commit ID refers to the [reference implementation](https://github.com/hpkewg/hpke-pq) of draft-ietf-hpke-pq. The file is copied from upstream [rust-hpke](https://github.com/rozbb/rust-hpke) 0.14.1, and only its ML-KEM-768 entry uses a ciphersuite this crate implements. The [Wycheproof](https://github.com/C2SP/wycheproof) HPKE ML-KEM-768 files `test-vectors-wycheproof-hpke-mlkem768-encap.json` and `test-vectors-wycheproof-hpke-mlkem768-decrypt.json` (also Apache-2.0) add invalid encapsulation keys, wrong-length inputs, implicit rejection, and the ChaCha20Poly1305 suite. `tests/mlkem_interop.rs` also seals and opens between this crate and upstream rust-hpke in both directions for the ML-KEM-768, HKDF-SHA256, ChaCha20Poly1305 suite.
 
 Benchmarks
 ----------

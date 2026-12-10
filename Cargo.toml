@@ -15,8 +15,10 @@ categories = ["cryptography", "no-std"]
 [features]
 default = ["alloc", "secp"]
 secp = ["secp256k1/global-context", "secp256k1/rand-std"]
+# The ML-KEM-768 post-quantum KEM from draft-ietf-hpke-pq
+mlkem = ["dep:ml-kem", "dep:shake"]
 # Include allocating methods like open() and seal()
-alloc = []
+alloc = ["ml-kem?/alloc"]
 # Includes an implementation of `std::error::Error` for `HpkeError`. Also does what `alloc` does.
 std = []
 
@@ -29,6 +31,10 @@ subtle = { version = "2.6", default-features = false }
 zeroize = { version = "1", default-features = false, features = ["zeroize_derive"] }
 bitcoin_hashes = { version = "0.14", default-features = false }
 chacha20-poly1305 = { version = "0.2.1", default-features = false }
+# `hazmat` exposes encapsulation with caller-supplied randomness, which lets this crate draw it
+# from its own `rand_core` 0.6 RNG
+ml-kem = { version = "0.3.3", default-features = false, features = ["hazmat", "zeroize"], optional = true }
+shake = { version = "0.1", default-features = false, optional = true }
 
 [dev-dependencies]
 aes-gcm = "0.10"
@@ -38,11 +44,17 @@ hex-literal = "0.4"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 rand = { version = "0.8", default-features = false, features = ["getrandom", "std_rng"] }
+# Upstream rust-hpke, used only to cross-check the ML-KEM-768 suite between implementations
+hpke = { version = "=0.14.1", default-features = false, features = ["alloc", "getrandom", "mlkem", "chacha", "hkdfsha2"] }
 
 # Tell docs.rs to build docs with `--all-features` and `--cfg docsrs` (for nightly docs features)
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
+
+[[example]]
+name = "client_server"
+required-features = ["secp"]
 
 # Criteron benches
 [[bench]]
