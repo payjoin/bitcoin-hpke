@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   AuthPsk return `HpkeError::EncapError` from `setup_sender` and `HpkeError::DecapError` from
   `setup_receiver`
 
+### Changes
+
+* `std` now turns on `alloc`. Before, a build with `std` and without `alloc` already compiled the allocating methods
+  but didn't pass `alloc` on to ml-kem, so ML-KEM-768 recomputed its public matrix on every encapsulation.
+
 ## [0.20.0] - 2026-09-23
 
 Version numbers no longer track upstream `hpke`. Upstream 0.14.0 moved to `hybrid-array`,

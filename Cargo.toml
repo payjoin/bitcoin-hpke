@@ -20,7 +20,7 @@ mlkem = ["dep:ml-kem", "dep:shake"]
 # Include allocating methods like open() and seal()
 alloc = ["ml-kem?/alloc"]
 # Includes an implementation of `std::error::Error` for `HpkeError`. Also does what `alloc` does.
-std = []
+std = ["alloc"]
 
 [dependencies]
 aead = "0.5"
