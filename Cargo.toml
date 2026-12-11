@@ -4,7 +4,7 @@ repository = "https://github.com/payjoin/bitcoin-hpke"
 documentation = "https://docs.rs/bitcoin-hpke"
 description = "An implementation of the HPKE hybrid encryption standard (RFC 9180) on libsecp256k1"
 readme = "README.md"
-version = "0.20.0"
+version = "0.20.1"
 authors = ["Dan Gould <d@ngould.dev>"]
 edition = "2021"
 rust-version = "1.85"
@@ -20,7 +20,7 @@ mlkem = ["dep:ml-kem", "dep:shake"]
 # Include allocating methods like open() and seal()
 alloc = ["ml-kem?/alloc"]
 # Includes an implementation of `std::error::Error` for `HpkeError`. Also does what `alloc` does.
-std = []
+std = ["alloc"]
 
 [dependencies]
 aead = "0.5"

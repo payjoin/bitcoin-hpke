@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-11
+
 ### Additions
 
 * `kem::MlKem768`, the ML-KEM-768 KEM (KEM ID `0x0041`) from
@@ -15,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ML-KEM has no authenticated encapsulation, so only the Base and Psk modes work with it. Auth and
   AuthPsk return `HpkeError::EncapError` from `setup_sender` and `HpkeError::DecapError` from
   `setup_receiver`
+
+### Changes
+
+* `std` now turns on `alloc`. Before, a build with `std` and without `alloc` already compiled the allocating methods
+  but didn't pass `alloc` on to ml-kem, so ML-KEM-768 recomputed its public matrix on every encapsulation.
 
 ## [0.20.0] - 2026-09-23
 
