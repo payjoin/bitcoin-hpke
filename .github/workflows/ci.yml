@@ -41,7 +41,7 @@ jobs:
         env:
           CARGO_INCREMENTAL: 0
           RUSTFLAGS: -D warnings -A dead_code -A unused_imports
-        run: cargo test --no-default-features --features="mlkem,alloc,std"
+        run: cargo test --no-default-features --features="mlkem,std"
 
       - name: Run cargo build with just mlkem enabled
         env:
