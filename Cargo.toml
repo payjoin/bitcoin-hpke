@@ -33,7 +33,9 @@ bitcoin_hashes = { version = "0.14", default-features = false }
 chacha20-poly1305 = { version = "0.2.1", default-features = false }
 # `hazmat` exposes encapsulation with caller-supplied randomness, which lets this crate draw it
 # from its own `rand_core` 0.6 RNG
-ml-kem = { version = "0.3.3", default-features = false, features = ["hazmat", "zeroize"], optional = true }
+# 0.3.4 requires ctutils >= 0.4.7 through module-lattice, avoiding the
+# secret-dependent mask generation in RUSTSEC-2026-0385.
+ml-kem = { version = "0.3.4", default-features = false, features = ["hazmat", "zeroize"], optional = true }
 shake = { version = "0.1", default-features = false, optional = true }
 
 [dev-dependencies]

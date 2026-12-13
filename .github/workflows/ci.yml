@@ -87,8 +87,17 @@ jobs:
    # Check that `cargo build` works with the stated MSRV, following rust-payjoin (1.85).
    - uses: dtolnay/rust-toolchain@1.85.0
    # There is no lockfile, so resolve each dependency to its newest release that supports the
-   # package's rust-version. The latest ctutils, which ml-kem pulls in through hybrid-array,
-   # needs Rust 1.87.
+   # package's rust-version.
+   - run: cargo build
+     env:
+       CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+  msrv-mlkem:
+   name: Current MSRV with ML-KEM is 1.87.0
+   runs-on: ubuntu-latest
+   steps:
+   - uses: actions/checkout@v3
+   - uses: dtolnay/rust-toolchain@1.87.0
+   # There is no lockfile, so resolve each dependency to its newest release that supports Rust 1.87.
    - run: cargo build --all-features
      env:
        CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback

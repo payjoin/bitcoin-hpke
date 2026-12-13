@@ -63,7 +63,9 @@ MSRV
 ----
 
 The current minimum supported Rust version (MSRV) is 1.85.0, matching
-[rust-payjoin](https://github.com/payjoin/rust-payjoin).
+[rust-payjoin](https://github.com/payjoin/rust-payjoin). The optional `mlkem`
+feature requires Rust 1.87.0, the MSRV of `ml-kem` 0.3.4 and its patched
+`ctutils` dependencies.
 
 Changelog
 ---------
