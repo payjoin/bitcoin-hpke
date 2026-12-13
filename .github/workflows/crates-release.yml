@@ -113,7 +113,7 @@ jobs:
       - name: Use cache
         uses: Swatinem/rust-cache@v2
       - name: Package the crate
-        run: cargo package
+        run: cargo package --locked
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
@@ -124,7 +124,7 @@ jobs:
       - name: Publish to crates.io
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-        run: cargo publish
+        run: cargo publish --locked
       - name: Upload packaged crate
         uses: actions/upload-artifact@v4
         with:
