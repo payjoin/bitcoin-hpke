@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.2] - 2026-12-14
+
+### Security
+
+* Raised the `ml-kem` minimum to 0.3.4. Its `module-lattice` 0.2.4 dependency requires
+  `ctutils` 0.4.7 or later, keeping versions affected by
+  [RUSTSEC-2026-0385](https://rustsec.org/advisories/RUSTSEC-2026-0385.html) out of ML-KEM
+  decapsulation.
+
+### Changes
+
+* The `mlkem` feature now requires Rust 1.87.0, matching `ml-kem` 0.3.4 and the patched
+  `ctutils` releases. The MSRV without `mlkem` remains 1.85.0.
+
 ## [0.20.1] - 2026-12-11
 
 ### Additions
