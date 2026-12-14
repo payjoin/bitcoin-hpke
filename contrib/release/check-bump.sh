@@ -34,7 +34,7 @@ echo "Version changed: $baseline -> $version"
 "$DIR/check-invariants.sh"
 
 echo "Dry-run publishing $CRATE"
-cargo publish --dry-run -q
+cargo publish --dry-run -q --locked
 echo "$CRATE packages and publishes cleanly"
 
 # Semver only binds between stable releases: any comparison involving a
